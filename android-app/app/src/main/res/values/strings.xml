@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UseNet</string>
+    <string name="btn_manage_urls">Manage URLs (CRUD)</string>
+    <string name="btn_select_url">Select URL</string>
+    <string name="btn_start">Start</string>
+    <string name="btn_stop">Stop</string>
+    <string name="label_target_total">Set Internet Use Total</string>
+    <string name="label_speed">Speed</string>
+    <string name="label_usage">Used / Total</string>
+    <string name="label_selected_url">Active URL</string>
+    <string name="all_urls_auto">All URLs (Auto Rotate)</string>
+    <string name="status_idle">Idle</string>
+    <string name="status_running">Downloading...</string>
+    <string name="status_done">Completed</string>
+    <string name="status_stopped">Stopped by user</string>
+</resources>
