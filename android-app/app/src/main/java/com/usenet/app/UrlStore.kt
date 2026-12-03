@@ -84,6 +84,14 @@ class UrlStore(context: Context) {
         prefs.edit().putBoolean(KEY_IS_UNIT_GB, isGb).apply()
     }
 
+    fun getThreads(): Int {
+        return prefs.getInt(KEY_THREADS, 4).coerceIn(1, 5)
+    }
+
+    fun setThreads(threads: Int) {
+        prefs.edit().putInt(KEY_THREADS, threads.coerceIn(1, 5)).apply()
+    }
+
     companion object {
         const val AUTO_ROTATE_INDEX = -1
         private const val PREFS_NAME = "usenet_prefs"
@@ -91,12 +99,19 @@ class UrlStore(context: Context) {
         private const val KEY_SELECTED_INDEX = "selected_url_index"
         private const val KEY_TARGET_VALUE = "target_value"
         private const val KEY_IS_UNIT_GB = "is_unit_gb"
+        private const val KEY_THREADS = "download_threads"
 
+        // Verified reachable (HTTP 200/206) from test machine on Dec 3, 2026.
+        // tele2 and Hetzner returned timeouts / connection-closed, so they were removed.
         val DEFAULT_URLS = listOf(
-            "http://speedtest.tele2.net/100MB.zip",
-            "http://speedtest.tele2.net/1GB.zip",
             "http://ipv4.download.thinkbroadband.com/100MB.zip",
-            "http://ipv4.download.thinkbroadband.com/512MB.zip"
+            "http://ipv4.download.thinkbroadband.com/512MB.zip",
+            "https://proof.ovh.net/files/1Gb.dat",
+            "https://proof.ovh.net/files/10Gb.dat",
+            "https://fra-de-ping.vultr.com/vultr.com.1000MB.bin",
+            "http://hkg.download.datapacket.com/100mb.bin",
+            "https://par.download.datapacket.com/1000mb.bin",
+            "https://cachefly.cachefly.net/100mb.test"
         )
     }
 }

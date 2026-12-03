@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#00897B</color>
+    <color name="bg_surface">#F5F7FA</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="start_green">#2E7D32</color>
+    <color name="stop_red">#D32F2F</color>
+    <color name="terminal_bg">#0B1220</color>
+    <color name="terminal_text">#7CFC9A</color>
+    <color name="text_primary">#1C2430</color>
+    <color name="text_secondary">#5F6C7B</color>
+    <string name="all_urls_auto">All URLs (Auto Rotate)</string>
+    <string name="app_name">UseNet</string>
+    <string name="btn_manage_urls">Manage URLs (CRUD)</string>
+    <string name="btn_select_url">Select URL</string>
+    <string name="btn_start">Start</string>
+    <string name="btn_stop">Stop</string>
+    <string name="label_selected_url">Active URL</string>
+    <string name="label_speed">Speed</string>
+    <string name="label_target_total">Set Internet Use Total</string>
+    <string name="label_usage">Used / Total</string>
+    <string name="status_done">Completed</string>
+    <string name="status_idle">Idle</string>
+    <string name="status_running">Downloading...</string>
+    <string name="status_stopped">Stopped by user</string>
+    <style name="Theme.UseNet" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+    </style>
+</resources>

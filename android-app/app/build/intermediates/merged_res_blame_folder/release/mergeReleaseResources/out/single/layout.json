@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "C:\\Users\\Dev\\AppData\\Local\\Temp\\cursor-sandbox-cache\\a3981436bc02bd42de3ab887fae6459a\\gradle\\daemon\\8.13\\com.usenet.app-mergeReleaseResources-33:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\Dev\\AppData\\Local\\Temp\\cursor-sandbox-cache\\a3981436bc02bd42de3ab887fae6459a\\gradle\\daemon\\8.13\\com.usenet.app-main-36:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "com.usenet.app-mergeReleaseResources-33:/layout/activity_main.xml",
+        "source": "com.usenet.app-main-36:/layout/activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\Dev\\AppData\\Local\\Temp\\cursor-sandbox-cache\\a3981436bc02bd42de3ab887fae6459a\\gradle\\daemon\\8.13\\com.usenet.app-mergeReleaseResources-33:\\layout\\dialog_url_crud.xml",
+        "source": "C:\\Users\\Dev\\AppData\\Local\\Temp\\cursor-sandbox-cache\\a3981436bc02bd42de3ab887fae6459a\\gradle\\daemon\\8.13\\com.usenet.app-main-36:\\layout\\dialog_url_crud.xml"
+    },
+    {
+        "merged": "C:\\Users\\Dev\\AppData\\Local\\Temp\\cursor-sandbox-cache\\a3981436bc02bd42de3ab887fae6459a\\gradle\\daemon\\8.13\\com.usenet.app-mergeReleaseResources-33:\\layout\\item_url_row.xml",
+        "source": "C:\\Users\\Dev\\AppData\\Local\\Temp\\cursor-sandbox-cache\\a3981436bc02bd42de3ab887fae6459a\\gradle\\daemon\\8.13\\com.usenet.app-main-36:\\layout\\item_url_row.xml"
+    }
+]

@@ -1,0 +1,4 @@
+#Thu Dec 03 13:11:40 ICT 2026
+base.0=G\:\\UseNet\\android-app\\app\\build\\intermediates\\dex\\release\\minifyReleaseWithR8\\classes.dex
+path.0=classes.dex
+renamed.0=classes.dex

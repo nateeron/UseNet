@@ -20,6 +20,8 @@ import com.usenet.app.databinding.ItemUrlRowBinding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -30,6 +32,13 @@ class MainActivity : AppCompatActivity() {
 
     private var downloadJob: Job? = null
     private var isRunning = false
+
+    // ---- Terminal / process log ----
+    private val logLines = ArrayDeque<String>()
+    private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
+    private var logLastUrl = ""
+    private var logLastStatus = ""
+    private var logLastStep = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +51,21 @@ class MainActivity : AppCompatActivity() {
         setupListeners()
         refreshSelectedUrlUi()
         resetMonitorUi(parseTargetBytes())
+        log("App ready. Targets: ${urlStore.getUrls().size} URL(s)")
+    }
+
+    private fun log(message: String) {
+        val line = "[${timeFormat.format(Date())}] $message"
+        logLines.addLast(line)
+        while (logLines.size > MAX_LOG_LINES) logLines.removeFirst()
+        binding.tvTerminal.text = logLines.joinToString("\n")
+        binding.scrollTerminal.post { binding.scrollTerminal.fullScroll(android.view.View.FOCUS_DOWN) }
+    }
+
+    private fun clearLog() {
+        logLines.clear()
+        binding.tvTerminal.text = ""
+        log("Terminal cleared")
     }
 
     private fun restoreConfig() {
@@ -50,6 +74,24 @@ class MainActivity : AppCompatActivity() {
             binding.toggleUnit.check(R.id.btnUnitGb)
         } else {
             binding.toggleUnit.check(R.id.btnUnitMb)
+        }
+        val threadBtnId = when (urlStore.getThreads()) {
+            1 -> R.id.btnThread1
+            2 -> R.id.btnThread2
+            3 -> R.id.btnThread3
+            5 -> R.id.btnThread5
+            else -> R.id.btnThread4
+        }
+        binding.toggleThreads.check(threadBtnId)
+    }
+
+    private fun selectedThreads(): Int {
+        return when (binding.toggleThreads.checkedButtonId) {
+            R.id.btnThread1 -> 1
+            R.id.btnThread2 -> 2
+            R.id.btnThread3 -> 3
+            R.id.btnThread5 -> 5
+            else -> 4
         }
     }
 
@@ -60,6 +102,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnSelectUrl.setOnClickListener {
             showSelectUrlDialog()
+        }
+
+        binding.btnClearLog.setOnClickListener {
+            clearLog()
         }
 
         binding.btnStartStop.setOnClickListener {
@@ -100,32 +146,70 @@ class MainActivity : AppCompatActivity() {
             allUrls
         }
 
+        val threads = selectedThreads()
         urlStore.setTargetValue(binding.etTargetSize.text?.toString()?.trim() ?: "10")
         urlStore.setUnitGb(binding.toggleUnit.checkedButtonId == R.id.btnUnitGb)
+        urlStore.setThreads(threads)
 
         setRunningState(true)
         resetMonitorUi(targetBytes)
+
+        logLastUrl = ""
+        logLastStatus = ""
+        logLastStep = -1
+        log("START target=${FormatUtils.humanReadable(targetBytes)} ch=$threads mode=${if (targetUrls.size == 1) "single URL" else "auto-rotate ${targetUrls.size} URLs"}")
 
         downloadJob = lifecycleScope.launch {
             try {
                 downloadManager.downloadUntil(
                     targetBytes = targetBytes,
-                    urls = targetUrls
+                    urls = targetUrls,
+                    concurrency = threads
                 ) { progress ->
                     runOnUiThread {
                         updateMonitorUi(progress)
+                        logProgress(progress)
                     }
                 }
                 binding.tvStatus.text = getString(R.string.status_done)
+                log("DONE: target reached")
             } catch (_: CancellationException) {
                 binding.tvStatus.text = getString(R.string.status_stopped)
+                log("CANCELLED: job stopped")
             } finally {
                 setRunningState(false)
+                log("PROCESS EXIT: download worker finished")
             }
         }
     }
 
+    private fun logProgress(p: DownloadProgress) {
+        if (p.activeUrl != logLastUrl) {
+            logLastUrl = p.activeUrl
+            log("URL -> ${p.activeUrl}")
+        }
+        // Log on status change or every 5% step to avoid flooding the terminal
+        val step = (p.percent / 5.0).toInt()
+        if (p.statusMessage != logLastStatus || step != logLastStep) {
+            logLastStatus = p.statusMessage
+            logLastStep = step
+            log(
+                String.format(
+                    Locale.US,
+                    "%s | %s / %s | %.2f Mbps | %.2f%% | ETA %s",
+                    p.statusMessage,
+                    FormatUtils.humanReadable(p.downloadedBytes),
+                    FormatUtils.humanReadable(p.targetBytes),
+                    p.speedMbps,
+                    p.percent,
+                    FormatUtils.formatEta(p.etaSeconds)
+                )
+            )
+        }
+    }
+
     private fun stopDownload() {
+        log("STOP requested by user")
         downloadJob?.cancel()
         downloadJob = null
         setRunningState(false)
@@ -137,6 +221,11 @@ class MainActivity : AppCompatActivity() {
         binding.etTargetSize.isEnabled = !running
         binding.btnUnitMb.isEnabled = !running
         binding.btnUnitGb.isEnabled = !running
+        binding.btnThread1.isEnabled = !running
+        binding.btnThread2.isEnabled = !running
+        binding.btnThread3.isEnabled = !running
+        binding.btnThread4.isEnabled = !running
+        binding.btnThread5.isEnabled = !running
         binding.btnSelectUrl.isEnabled = !running
         binding.btnCrudUrls.isEnabled = !running
 
@@ -154,23 +243,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun resetMonitorUi(targetBytes: Long) {
-        binding.tvSpeed.text = "0.00 Mbps"
+        binding.tvSpeed.text = "0.00 Mbps (0.00 MB/s)"
+        binding.tvSpeedLive.text = "Avg System: 0.00 Mbps (0.00 MB/s)"
         binding.tvUsage.text = "0.00 B (0.0000 GB) / ${FormatUtils.humanReadable(targetBytes)}"
+        binding.tvRemaining.text = "Remaining: ${FormatUtils.humanReadable(targetBytes)} (${FormatUtils.humanReadableGB(targetBytes)})"
         binding.progressBar.progress = 0
         binding.tvPercent.text = "0.00%"
         binding.tvEta.text = "ETA: --"
+        binding.monitorChart.clearData()
     }
 
     private fun updateMonitorUi(p: DownloadProgress) {
         binding.tvStatus.text = p.statusMessage
-        binding.tvSpeed.text = String.format(Locale.US, "%.2f Mbps", p.speedMbps)
+        val liveMBs = (p.liveSpeedMbps * 1_000_000.0 / 8.0) / (1024.0 * 1024.0)
+        val avgMBs = (p.speedMbps * 1_000_000.0 / 8.0) / (1024.0 * 1024.0)
+        binding.tvSpeed.text = String.format(Locale.US, "%.2f Mbps (%.2f MB/s)", p.liveSpeedMbps, liveMBs)
+        binding.tvSpeedLive.text = String.format(Locale.US, "Avg System: %.2f Mbps (%.2f MB/s)", p.speedMbps, avgMBs)
         binding.tvUsage.text = "${FormatUtils.humanReadable(p.downloadedBytes)} " +
             "(${FormatUtils.humanReadableGB(p.downloadedBytes)}) / " +
             FormatUtils.humanReadable(p.targetBytes)
+        val remainingBytes = (p.targetBytes - p.downloadedBytes).coerceAtLeast(0L)
+        binding.tvRemaining.text = "Remaining: ${FormatUtils.humanReadable(remainingBytes)} (${FormatUtils.humanReadableGB(remainingBytes)})"
         binding.progressBar.progress = (p.percent * 100.0).toInt().coerceIn(0, 10000)
         binding.tvPercent.text = String.format(Locale.US, "%.2f%%", p.percent)
         binding.tvEta.text = "ETA: ${FormatUtils.formatEta(p.etaSeconds)}"
         binding.tvActiveUrl.text = "URL: ${p.activeUrl}"
+        val remainingPct = (100.0 - p.percent).coerceIn(0.0, 100.0)
+        binding.monitorChart.addPoint(p.liveSpeedMbps, remainingPct)
     }
 
     private fun refreshSelectedUrlUi() {
@@ -291,6 +390,10 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    companion object {
+        private const val MAX_LOG_LINES = 500
+    }
+
     private class UrlCrudAdapter(
         private val items: List<String>,
         private val onEdit: (Int) -> Unit,
@@ -307,11 +410,13 @@ class MainActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             holder.binding.tvUrlItem.text = items[position]
             holder.binding.btnEditUrl.setOnClickListener {
-                val pos = holder.bindingAdapterPosition
+                @Suppress("DEPRECATION")
+                val pos = holder.adapterPosition
                 if (pos != RecyclerView.NO_POSITION) onEdit(pos)
             }
             holder.binding.btnDeleteUrl.setOnClickListener {
-                val pos = holder.bindingAdapterPosition
+                @Suppress("DEPRECATION")
+                val pos = holder.adapterPosition
                 if (pos != RecyclerView.NO_POSITION) onDelete(pos)
             }
         }

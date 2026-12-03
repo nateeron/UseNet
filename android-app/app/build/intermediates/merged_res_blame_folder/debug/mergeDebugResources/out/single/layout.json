@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.usenet.app-mergeDebugResources-33:/layout/item_url_row.xml",
+        "source": "com.usenet.app-main-36:/layout/item_url_row.xml"
+    },
+    {
+        "merged": "com.usenet.app-mergeDebugResources-33:/layout/dialog_url_crud.xml",
+        "source": "com.usenet.app-main-36:/layout/dialog_url_crud.xml"
+    },
+    {
+        "merged": "com.usenet.app-mergeDebugResources-33:/layout/activity_main.xml",
+        "source": "com.usenet.app-main-36:/layout/activity_main.xml"
+    }
+]
